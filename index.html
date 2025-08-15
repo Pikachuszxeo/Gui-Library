@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-XSS-Protection" content="1; mode=block">
+    <title>Secure Website with Animations</title>
+    <style>
+        /* Background animation: Gradient moving background */
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4, #fad0c4, #ff9a9e);
+            background-size: 300% 300%;
+            animation: gradientAnimation 10s ease infinite;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Container for login form */
+        .container {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            z-index: 2;
+            animation: uiAnimation 1s ease-in-out;
+        }
+
+        @keyframes uiAnimation {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Input fields with UI animation */
+        input {
+            display: block;
+            margin: 10px auto;
+            padding: 10px;
+            width: 200px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            transition: border 0.3s, box-shadow 0.3s;
+        }
+
+        input:focus {
+            border: 1px solid #007bff;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+        }
+
+        /* Login button with hover effect and aura */
+        #loginBtn {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #loginBtn:hover {
+            background: #0056b3;
+            transform: scale(1.05);
+        }
+
+        #loginBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Looping/Idle Aura Effect */
+        #loginBtn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 123, 255, 0.3) 0%, rgba(0, 123, 255, 0) 70%);
+            animation: auraAnimation 2s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes auraAnimation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Hidden content after login */
+        #content {
+            display: none;
+            margin-top: 20px;
+        }
+
+        /* Link button with complex animation */
+        #linkBtn {
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            animation: complexAnimation 2s ease infinite;
+            position: relative;
+        }
+
+        #linkBtn:hover {
+            background: #1e7e34;
+        }
+
+        @keyframes complexAnimation {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0); }
+        }
+
+        /* Dynamic Lighting Effect (Shadow pulsing) */
+        .container {
+            animation: lightingAnimation 3s ease infinite;
+        }
+
+        @keyframes lightingAnimation {
+            0% { box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); }
+            50% { box-shadow: 0 0 30px rgba(255, 255, 0, 0.5); }
+            100% { box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); }
+        }
+
+        /* Particle Animation Canvas */
+        #particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Error message */
+        #error {
+            color: red;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles"></canvas>
+    <div class="container">
+        <h2>Secure Login</h2>
+        <input type="text" id="username" placeholder="Username" autocomplete="off">
+        <input type="password" id="password" placeholder="Password" autocomplete="off">
+        <button id="loginBtn">Login</button>
+        <p id="error">Invalid username or password! Attempts remaining: <span id="attempts">3</span></p>
+        <div id="content">
+            <h3>Welcome!</h3>
+            <button id="linkBtn" onclick="window.location.href='https://a-lot-gui-library-roblox.my.canva.site/'">Go to Site</button>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced Security: Client-side simulation
+        // Note: Real security requires server-side implementation
+        const correctUsername = 'TheMugenKing';
+        const correctPassword = 'Themugenking';
+        let loginAttempts = 3;
+        let sessionToken = null;
+
+        // Sanitize input to prevent XSS-like issues
+        function sanitizeInput(input) {
+            return input.replace(/[<>"'&]/g, '');
+        }
+
+        // Generate a simple session token
+        function generateSessionToken() {
+            return Math.random().toString(36).substring(2) + Date.now().toString(36);
+        }
+
+        document.getElementById('loginBtn').addEventListener('click', function() {
+            const attemptsElement = document.getElementById('attempts');
+            if (!attemptsElement) {
+                console.error('Element with ID "attempts" not found!');
+                return;
+            }
+
+            if (loginAttempts <= 0) {
+                document.getElementById('error').textContent = 'Too many attempts! Please wait 1 minute.';
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('loginBtn').disabled = true;
+                setTimeout(() => {
+                    loginAttempts = 3;
+                    attemptsElement.textContent = loginAttempts;
+                    document.getElementById('error').style.display = 'none';
+                    document.getElementById('loginBtn').disabled = false;
+                }, 60000); // 1 minute lockout
+                return;
+            }
+
+            const username = sanitizeInput(document.getElementById('username').value.trim());
+            const password = sanitizeInput(document.getElementById('password').value.trim());
+
+            console.log('Attempting login with Username:', username, 'Password:', password);
+
+            if (username.toLowerCase() === correctUsername.toLowerCase() && 
+                password.toLowerCase() === correctPassword.toLowerCase()) {
+                sessionToken = generateSessionToken();
+                console.log('Login successful! Session Token:', sessionToken);
+                document.getElementById('content').style.display = 'block';
+                document.getElementById('error').style.display = 'none';
+                loginAttempts = 3;
+                attemptsElement.textContent = loginAttempts;
+            } else {
+                loginAttempts--;
+                attemptsElement.textContent = loginAttempts;
+                document.getElementById('error').textContent = `Invalid username or password! Attempts remaining: ${loginAttempts}`;
+                document.getElementById('error').style.display = 'block';
+                console.log('Login failed! Username entered:', username, 'Password entered:', password);
+            }
+        });
+
+        // Allow Enter key to trigger login
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('loginBtn').click();
+            }
+        });
+
+        // Particle Animation (Simple JS Canvas Particles)
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 5 + 1;
+                this.speedX = Math.random() * 3 - 1.5;
+                this.speedY = Math.random() * 3 - 1.5;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.size > 0.2) this.size -= 0.1;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function handleParticles() {
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].size <= 0.2) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (particles.length < 100) {
+                particles.push(new Particle());
+            }
+            handleParticles();
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        // Resize canvas on window resize
+        window.addEventListener('resize', function() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
